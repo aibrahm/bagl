@@ -1,10 +1,5 @@
 @import "tailwindcss";
 @import "@fontsource-variable/nunito-sans/wght.css";
-
-/* Bagl brand tokens, from the brand kit's tokens.css: Ink, Toast, Cream and Crust,
-   Avenir Next for the interface, Menlo for code, 4 px corners, a 4/8/16/24/32 spacing scale.
-   Each color holds its light and its dark value. The theme switches through color-scheme,
-   so a code panel that sets color-scheme: dark gets the dark values inside it. */
 :root {
   color-scheme: light dark;
 
@@ -39,16 +34,16 @@
   --syn-type: oklch(85% 0.06 85);
   --syn-comment: oklch(70% 0.02 70);
 
-  --font-ui: "Avenir Next", Avenir, "Nunito Sans Variable", system-ui, sans-serif;
+  --font-ui: "Avenir Next", "Nunito Sans Variable", system-ui, sans-serif;
   --font-code: Menlo, ui-monospace, "SF Mono", Consolas, "DejaVu Sans Mono", monospace;
 
-  --text-sm: 0.8125rem;
-  --text-body: clamp(1rem, 0.9643rem + 0.1786vw, 1.0625rem);
-  --text-heading: clamp(1.375rem, 1.3036rem + 0.3571vw, 1.5rem);
-  --text-display: clamp(2rem, 1.7143rem + 1.4286vw, 2.5rem);
+  --text-sm: 0.875rem;
+  --text-body: 1rem;
+  --text-heading: 1.25rem;
+  --text-display: 1.5rem;
 
   --radius: 4px;
-  --header-h: 4rem;
+  --header-h: 5rem;
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
 }
 
@@ -106,6 +101,7 @@
     background: var(--bg);
     color: var(--text);
     font-family: var(--font-ui);
+    letter-spacing: -0.012em;
     font-size: var(--text-body);
     line-height: 1.5;
   }
@@ -114,7 +110,7 @@
   input, textarea, select { font-size: max(16px, 1rem); }
   button, a, [role="button"] { touch-action: manipulation; }
   button, [role="button"] { user-select: none; -webkit-user-select: none; cursor: pointer; }
-  code, kbd, pre { font-family: var(--font-code); font-variant-ligatures: none; }
+  code, kbd, pre { font-family: var(--font-code); letter-spacing: normal; font-variant-ligatures: none; }
   :focus-visible { outline: max(2px, 0.08em) solid currentColor; outline-offset: 0.2em; }
   ::selection { background: color-mix(in oklch, var(--accent) 45%, transparent); }
 }
@@ -199,4 +195,37 @@
   text-decoration-skip-ink: none;
   text-underline-offset: 4px;
   background: color-mix(in oklch, var(--error) 14%, transparent);
+}
+
+.bagl-header button, .bagl-header a { min-block-size: 44px; min-inline-size: 44px; }
+.bagl-header nav a { display: inline-flex; align-items: center; }
+.language {
+  display: grid;
+  grid-template-columns: 16rem minmax(0, 1fr);
+  gap: 64px;
+  max-width: 68rem;
+  margin: 0 auto;
+  padding: 64px 24px 96px;
+}
+.language p { margin: 24px 0 32px; color: var(--muted); font-size: 16px; line-height: 1.5; }
+.programs { display: grid; justify-items: start; }
+.language :is(a,button) { display: inline-flex; align-items: center; min-height: 44px; font-size: 16px; cursor: pointer; }
+.language a { color: var(--link); text-decoration: underline; text-underline-offset: 4px; }
+.language .install-link { margin-top: 32px; font-size: 14px; }
+.programs button { color: var(--muted); }
+.programs button:is([aria-pressed="true"], :hover) { color: var(--link); text-decoration: underline; text-underline-offset: 4px; }
+.programs button[aria-pressed="true"] { font-weight: 700; }
+.program-actions { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; margin-block: 16px; }
+.program-actions button:first-child { padding: 0 24px; background: var(--accent); color: var(--on-accent); font-weight: 700; border-radius: var(--radius); justify-content: center; }
+.program-actions button:first-child:hover { background: color-mix(in oklch, var(--accent), white 12%); }
+.language output { display: block; white-space: pre-wrap; overflow-wrap: anywhere; font: 14px/1.6 var(--font-code); }
+@media(max-width: 900px) {
+  .language { grid-template-columns: minmax(0,1fr); padding: 32px 16px; gap: 16px; }
+  .language p { margin: 16px 0; max-width: 42ch; }
+  .programs { grid-template-columns: 1fr 1fr; column-gap: 8px; }
+  .programs button { font-size: 14px; text-align: start; }
+  .language .install-link { margin-top: 0; }
+}
+@media(max-width: 599px) {
+  .program-actions button:first-child { width: 100%; }
 }

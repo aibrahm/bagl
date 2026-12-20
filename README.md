@@ -45,7 +45,14 @@ in train 200.0
 // = [0.999987, 0.999987, -1.99996] : tensor<float>[3]
 ```
 
-![The Bagl playground, with a program on the left and its result on the right](docs/screenshots/playground.png)
+[![The Bagl compiler running the XOR training example and displaying the learned weights](docs/screenshots/home.png)](https://aibrahm.github.io/bagl/)
+
+<details>
+<summary>Inside the playground</summary>
+
+[![The playground evaluates the sum of the first ten squares and returns 385](docs/screenshots/playground.png)](https://aibrahm.github.io/bagl/playground/)
+
+</details>
 
 ## Features
 

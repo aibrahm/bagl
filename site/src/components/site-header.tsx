@@ -1,6 +1,6 @@
+import { BagelMark, Logo } from "@/components/logo";
 import { lazy, Suspense, useEffect, useState } from "react";
 import { Search } from "lucide-react";
-import { Logo } from "@/components/logo";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { SidebarDrawer, type SidebarSection } from "@/components/ui/sidebar";
 import { BASE, NAV, REPO, type PageId } from "@/lib/site";
@@ -39,11 +39,11 @@ export function SiteHeader({ page, sections = [], activeId = "" }: { page: PageI
   const drawer: SidebarSection[] = [{ title: "Pages", items: NAV.map((n) => ({ id: `page-${n.id}`, label: n.label, href: n.href })) }, ...sections];
 
   return (
-    <header className="sticky top-0 z-40 border-b border-line bg-[color-mix(in_oklch,var(--bg)_92%,transparent)] backdrop-blur-md supports-[not(backdrop-filter:blur(1px))]:bg-bg">
-      <div className="mx-auto flex h-[var(--header-h)] max-w-[90rem] items-center gap-2 px-4 sm:px-6">
+    <header className="bagl-header sticky top-0 z-40 border-b border-line bg-[color-mix(in_oklch,var(--bg)_92%,transparent)] backdrop-blur-md supports-[not(backdrop-filter:blur(1px))]:bg-bg">
+      <div className="mx-auto flex h-[var(--header-h)] max-w-[76rem] items-center gap-2 px-4 sm:px-6">
         <SidebarDrawer sections={drawer} activeId={activeId || `page-${page}`} label="Menu" />
         <a href={BASE} className="me-2 flex-none rounded-sm py-2 pe-1 active:opacity-70" aria-label="Bagl home">
-          <Logo className="w-[140px]" title="Bagl" />
+          {page === "home" ? <BagelMark className="size-10" /> : <><Logo className="hidden min-[400px]:block w-[140px]" /><BagelMark className="size-10 min-[400px]:hidden" /></>}
         </a>
         <nav aria-label="Pages" className="hidden lg:block">
           <ul className="flex items-center gap-1">
@@ -53,8 +53,8 @@ export function SiteHeader({ page, sections = [], activeId = "" }: { page: PageI
                   href={n.href}
                   aria-current={page === n.id ? "page" : undefined}
                   className={cn(
-                    "rounded-sm px-3 py-2 text-[0.9375rem] no-underline active:opacity-70",
-                    page === n.id ? "font-semibold text-text underline decoration-accent decoration-2 underline-offset-[6px]" : "text-muted hover:text-text",
+                    "rounded-sm px-3 py-2 text-sm no-underline active:opacity-70",
+                    page === n.id ? "font-semibold text-text underline decoration-accent decoration-1 underline-offset-4" : "text-muted hover:text-text",
                   )}
                 >
                   {n.label}
@@ -68,6 +68,7 @@ export function SiteHeader({ page, sections = [], activeId = "" }: { page: PageI
             type="button"
             onClick={() => setSearching(true)}
             className="flex h-10 items-center gap-2 rounded-sm border border-line px-3 text-sm text-muted hover:border-text hover:text-text active:opacity-70"
+            aria-label="Search"
             aria-keyshortcuts={mac ? "Meta+K" : "Control+K"}
           >
             <Search aria-hidden className="size-4" />
