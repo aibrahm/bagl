@@ -41,16 +41,20 @@ function Program({ example, source, edit }: {
   };
   const value = output?.source === source ? output.text : "";
   return (
-    <div className="min-w-0">
+    <div className="program min-w-0">
       <div className="code-surface overflow-clip rounded-sm">
         <CodeEditor value={source} onChange={edit} onRun={execute} label={example.name} wrap gutter />
       </div>
       <div className="program-actions">
-        <button type="button" disabled={busy} onClick={execute}>{busy ? "Running…" : "Run"}</button>
+        <button type="button" aria-busy={busy} disabled={busy} onClick={execute}>
+          {busy ? "Running…" : "Run"}
+        </button>
         <a href={playgroundLink(source)}>Open in playground</a>
         {source !== example.source && <button type="button" onClick={() => edit(example.source)}>Reset</button>}
       </div>
-      <output className={value.startsWith("error") ? "text-error" : ""}>{value}</output>
+      <output aria-live="polite" aria-atomic="true" className={value.startsWith("error") ? "text-error" : ""}>
+        {value && <span key={value}>{value}</span>}
+      </output>
     </div>
   );
 }
@@ -66,7 +70,7 @@ export default function Home() {
           <p>A functional language with compile-time tensor shapes and automatic differentiation.</p>
           <div className="programs" role="group" aria-label="Example programs">
             {programs.map(({ name }, i) => (
-              <button key={name} type="button" aria-pressed={i === selected} onClick={() => select(i)}>{name}</button>
+              <button key={name} type="button" aria-pressed={i === selected} onClick={() => select(i)}><span>{name}</span>{drafts[i] !== programs[i].source && <span className="edited" aria-label="Edited" role="img" title="Edited" />}</button>
             ))}
           </div>
           <a className="install-link" href={BASE + "start/"}>Install Bagl</a>
