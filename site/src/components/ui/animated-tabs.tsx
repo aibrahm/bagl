@@ -1,7 +1,6 @@
 // Adapted from EasyUI's AnimatedTabs (MIT, see THIRD_PARTY.md). Here it is a
 // row of toggle buttons (the playground's example picker): the selected one has
-// aria-pressed, and a Toast-outlined indicator slides to it. The row scrolls
-// sideways on a narrow screen.
+// aria-pressed, and an underline slides to it. Phones use a native picker.
 import React from "react";
 import { motion } from "framer-motion";
 import { cn } from "@/lib/utils";
@@ -41,14 +40,14 @@ export function AnimatedTabs({ tabs, activeTab, onChange, label, className }: An
             onClick={() => onChange(tab.id)}
             className={cn(
               "relative flex-none whitespace-nowrap rounded-sm px-3 py-1.5 text-sm transition-colors duration-150 active:opacity-70",
-              isActive ? "font-semibold text-text" : "text-muted hover:text-text",
+              isActive ? "text-text" : "text-muted hover:text-text",
             )}
           >
             {isActive && (
               <motion.span
                 layoutId={indicator}
                 aria-hidden
-                className="absolute inset-0 rounded-sm border border-accent bg-[color-mix(in_oklch,var(--accent)_14%,transparent)]"
+                className="absolute inset-x-3 bottom-0 h-px bg-accent"
                 transition={motionTransitions.springMorph}
               />
             )}

@@ -39,7 +39,7 @@ export function SiteHeader({ page, sections = [], activeId = "" }: { page: PageI
   const drawer: SidebarSection[] = [{ title: "Pages", items: NAV.map((n) => ({ id: `page-${n.id}`, label: n.label, href: n.href })) }, ...sections];
 
   return (
-    <header className="bagl-header sticky top-0 z-40 border-b border-line bg-[color-mix(in_oklch,var(--bg)_92%,transparent)] backdrop-blur-md supports-[not(backdrop-filter:blur(1px))]:bg-bg">
+    <header className="bagl-header sticky top-0 z-40 bg-[color-mix(in_oklch,var(--bg)_92%,transparent)] backdrop-blur-md supports-[not(backdrop-filter:blur(1px))]:bg-bg">
       <div className="mx-auto flex h-[var(--header-h)] max-w-[76rem] items-center gap-2 px-4 sm:px-6">
         <SidebarDrawer sections={drawer} activeId={activeId || `page-${page}`} label="Menu" />
         <a href={BASE} className="me-2 flex-none rounded-sm py-2 pe-1 active:opacity-70" aria-label="Bagl home">
@@ -54,7 +54,7 @@ export function SiteHeader({ page, sections = [], activeId = "" }: { page: PageI
                   aria-current={page === n.id ? "page" : undefined}
                   className={cn(
                     "rounded-sm px-3 py-2 text-sm no-underline active:opacity-70",
-                    page === n.id ? "font-semibold text-text underline decoration-accent decoration-1 underline-offset-4" : "text-muted hover:text-text",
+                    page === n.id ? "text-text underline decoration-accent decoration-1 underline-offset-4" : "text-muted hover:text-text",
                   )}
                 >
                   {n.label}
@@ -67,13 +67,13 @@ export function SiteHeader({ page, sections = [], activeId = "" }: { page: PageI
           <button
             type="button"
             onClick={() => setSearching(true)}
-            className="flex h-10 items-center gap-2 rounded-sm border border-line px-3 text-sm text-muted hover:border-text hover:text-text active:opacity-70"
+            className="flex h-10 items-center gap-2 rounded-sm px-3 text-sm text-muted hover:text-text active:opacity-70"
             aria-label="Search"
             aria-keyshortcuts={mac ? "Meta+K" : "Control+K"}
           >
             <Search aria-hidden className="size-4" />
             <span className="hidden sm:inline">Search</span>
-            <kbd className="hidden rounded-sm border border-line px-1 font-mono text-[11px] sm:inline">{mac ? "⌘K" : "Ctrl K"}</kbd>
+            <kbd className="hidden px-1 font-sans text-[11px] sm:inline">{mac ? "⌘K" : "Ctrl K"}</kbd>
           </button>
           <ThemeToggle />
           <a href={REPO} className="grid size-10 place-items-center rounded-sm text-text hover:bg-line-soft active:opacity-70" aria-label="Bagl on GitHub" title="Bagl on GitHub">

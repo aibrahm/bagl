@@ -68,12 +68,17 @@ export default function Home() {
         <div>
           <h1><Logo className="w-[min(100%,15rem)]" /></h1>
           <p>A functional language with compile-time tensor shapes and automatic differentiation.</p>
+          <div className="example-picker">
+          <select aria-label="Example program" value={selected} onChange={e => select(Number(e.target.value))}>
+            {programs.map(({name, source}, i) => <option key={name} value={i}>{name}{source !== drafts[i] && " (edited)"}</option>)}
+          </select>
           <div className="programs" role="group" aria-label="Example programs">
             {programs.map(({ name }, i) => (
               <button key={name} type="button" aria-pressed={i === selected} onClick={() => select(i)}><span>{name}</span>{drafts[i] !== programs[i].source && <span className="edited" aria-label="Edited" role="img" title="Edited" />}</button>
             ))}
           </div>
           <a className="install-link" href={BASE + "start/"}>Install Bagl</a>
+          </div>
         </div>
         <Program
           key={selected}

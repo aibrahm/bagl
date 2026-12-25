@@ -89,11 +89,15 @@ export default function Playground() {
     <Shell page="playground" footer={false}>
       <main id="main" className="grid h-[calc(100dvh-var(--header-h)-1px)] grid-rows-[auto_minmax(0,1fr)]">
         <h1 className="sr-only">Bagl playground</h1>
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-line px-3 py-2 sm:px-5">
-          <AnimatedTabs label="Examples" tabs={EXAMPLES} activeTab={example} onChange={pick} className="-mx-1 w-full min-w-0 md:w-auto md:flex-1" />
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-2 px-3 py-2 sm:px-5">
+          <select className="h-11 min-w-0 flex-1 bg-transparent text-sm md:hidden" aria-label="Example" value={example ?? ""} onChange={e => pick(e.target.value)}>
+            {!example && <option disabled value="">Custom</option>}
+            {EXAMPLES.map(e => <option key={e.id} value={e.id}>{e.label}</option>)}
+          </select>
+          <AnimatedTabs label="Examples" tabs={EXAMPLES} activeTab={example} onChange={pick} className="-mx-1 hidden min-w-0 md:flex md:flex-1" />
           <div className="ms-auto flex flex-none items-center gap-2">
-            <Button variant="ghost" size="sm" onClick={share} leftIcon={<Link2 aria-hidden className="size-4" />}>
-              Copy link
+            <Button variant="ghost" size="sm" aria-label="Copy link" onClick={share} leftIcon={<Link2 aria-hidden className="size-4" />}>
+              <span className="hidden sm:inline">Copy link</span>
             </Button>
             {slow ? (
               <Button variant="outline" size="sm" onClick={stop} leftIcon={<Square aria-hidden className="size-3.5" />}>

@@ -3,7 +3,7 @@ import { AUTHOR_PAGE, BASE, REPO } from "@/lib/site";
 
 export function SiteFooter() {
   return (
-    <footer className="border-t border-line">
+    <footer>
       <div className="mx-auto flex max-w-[90rem] flex-wrap items-center gap-x-6 gap-y-3 px-4 py-6 pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))] text-sm text-muted sm:px-6">
         <BagelMark small className="size-5 flex-none" />
         <p>Bagl is open source under the MIT License.</p>
