@@ -36,6 +36,7 @@ type ir_unop =
 
 (** IR tensor operations *)
 type ir_tensor_op =
+  | IrQuantum of string
   | IrTensorDot
   | IrTensorTranspose
   | IrTensorReshape of int list
@@ -530,6 +531,7 @@ let rec lower_expr ctx expr =
       let arg_vars = List.map (lower_expr ctx) args in
       let result = fresh_var ctx.func in
       let ir_op = match op with
+        | Ast.Quantum op -> IrQuantum op
         | Ast.TensorDot -> IrTensorDot
         | Ast.TensorTranspose -> IrTensorTranspose
         | Ast.TensorReshape shape ->
@@ -670,6 +672,7 @@ let pp_unop fmt = function
   | IrStep -> Format.fprintf fmt "step"
 
 let pp_tensor_op fmt = function
+  | IrQuantum op -> Format.pp_print_string fmt op
   | IrTensorDot -> Format.fprintf fmt "tensor.dot"
   | IrTensorTranspose -> Format.fprintf fmt "tensor.transpose"
   | IrTensorReshape dims ->

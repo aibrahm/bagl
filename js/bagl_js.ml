@@ -19,15 +19,16 @@ let js_string s = Js.Unsafe.inject (Js.string s)
 let js_bool b = Js.Unsafe.inject (Js.bool b)
 let js_int n = Js.Unsafe.inject n
 
-let error_result msg (span : Location.span) =
-  obj [|
-    "ok", js_bool false;
-    "error", js_string msg;
+let location (span : Location.span) =
+  [|
     "line", js_int span.Location.start_pos.Location.pos_line;
     "col", js_int span.Location.start_pos.Location.pos_col;
     "endLine", js_int span.Location.end_pos.Location.pos_line;
     "endCol", js_int span.Location.end_pos.Location.pos_col;
   |]
+
+let error_result msg span =
+  obj (Array.append (location span) [|"ok", js_bool false; "error", js_string msg|])
 
 let runtime_error_result msg =
   obj [|
@@ -43,7 +44,13 @@ let run source =
     let parser = Parser.create lexer in
     let ast = Parser.parse_program parser in
     let ast = Autodiff.expand_program ast in
-    let typed = Typeinfer.infer_program ast in
+    let spans = ref [] in
+    let observe span ty = spans := (span, ty) :: !spans in
+    let typed = Typeinfer.infer_program ~observe ast in
+    let shapes = List.filter_map (fun (span, ty) ->
+      match Types.find_ty ty with
+      | Types.TTensor _ -> Some (obj (Array.append (location span) [|"type", js_string (Types.string_of_ty ty)|]))
+      | _ -> None) !spans in
     let ir = Ir.lower_program typed in
     let ir = Optimize.optimize_default ir in
     let bytecode = Codegen.generate ir in
@@ -54,7 +61,14 @@ let run source =
     in
     obj [|
       "ok", js_bool true;
+      "expanded", js_string (Ast.string_of_program ast);
+      "shapes", Js.Unsafe.inject (Js.array (Array.of_list shapes));
       "value", js_string (Vm.string_of_value result);
+      (* Keep numerical clients independent of the playground display precision. *)
+      "vector", (match result with
+        | Vm.VTensor {shape=[_];data;_} ->
+            Js.Unsafe.inject (Js.array (Array.map Js.number_of_float data))
+        | _ -> Js.Unsafe.inject Js.null);
       "type", js_string ty;
     |]
   with

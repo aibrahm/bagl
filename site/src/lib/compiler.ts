@@ -5,7 +5,7 @@ import { BASE } from "@/lib/site";
 // the next run starts a new one.
 
 export type CompileResult =
-  | { ok: true; value: string; type: string }
+  | { ok: true; value: string; type: string; expanded: string; shapes: Array<{line:number;col:number;endLine:number;endCol:number;type:string}> }
   | { ok: false; error: string; runtime: true }
   | { ok: false; error: string; runtime?: false; line: number; col: number; endLine: number; endCol: number };
 

@@ -47,3 +47,4 @@ vim.api.nvim_create_autocmd("FileType", {
   end,
 })
 ```
+Use completion in a Bagl file for grad, let, tensorfn, dot and transpose. Tab moves between arguments.

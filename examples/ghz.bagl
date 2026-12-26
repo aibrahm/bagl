@@ -1,0 +1,4 @@
+// Repeated preparations, 1024 shots, deterministic seed.
+let pair = qcx(qh(qreg(3), 0), 0, 1) in
+let ghz = qcx(pair, 1, 2) in
+qcounts(ghz, 1024, 42)

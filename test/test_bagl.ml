@@ -972,8 +972,46 @@ let autodiff_tests = [
   "reject_nonfn", `Quick, test_grad_reject_nonfn;
 ]
 
+let quantum_tests =
+  let test label body = label, `Quick, body in
+  let check s values =
+    Alcotest.(check (array (float 1e-10))) s values (run_tensor s).Vm.data
+  in [
+    test "Bell observables" (fun () ->
+      check "let r=qcx(qh(qreg(2),0),0,1) in [qexpect(r,\"XX\"),qexpect(r,\"YY\"),qexpect(r,\"ZZ\")]"
+        [|1.;-1.;1.|]);
+    test "complex phase" (fun () ->
+      check "qstate(qy(qreg(1),0))" [|0.;0.;0.;1.|];
+      check "qstate(qs(qx(qreg(1),0),0))" [|0.;0.;0.;1.|];
+      check "qprobs(qh(qcz(qh(qx(qreg(2),1),0),1,0),0))" [|0.;0.;0.;1.|]);
+    test "rotations" (fun () ->
+      check "qprobs(qrx(qreg(1),0,3.141592653589793))" [|0.;1.|];
+      check "qprobs(qry(qreg(1),0,1.5707963267948966))" [|0.5;0.5|];
+      check "qprobs(qh(qrz(qh(qreg(1),0),0,3.141592653589793),0))" [|0.;1.|]);
+    test "independent preparations" (fun () ->
+      let s="let r=qh(qreg(2),0) in qcounts(qcx(r,0,1),1000,42)" in
+      let a=(run_tensor s).Vm.data in
+      check s a;
+      Alcotest.(check bool) "only equal bits" true (a.(0)+.a.(3)=1000. && a.(0)>0. && a.(3)>0.);
+      check "let r=qreg(1) in let x=qx(r,0) in qprobs(r)+qprobs(x)" [|1.;1.|]);
+    test "static checks" (fun () ->
+      List.iter (fun s -> Alcotest.(check bool) s true (is_rejected s))
+        ["qreg(13)";"qreg(0)";"qcx(qreg(2),1,1)";"qx(qreg(2),2)";
+         "qexpect(qreg(2),\"XYZ\")";"qexpect(qreg(2),\"ZA\")";"qry(qreg(1),0,true)";
+         "qprobs(qreg(2))+[1.0,2.0]"]);
+    test "bytecode file" (fun () ->
+      let tmp=Filename.temp_file "bell" ".bc" in
+      Fun.protect ~finally:(fun () -> Sys.remove tmp) (fun () ->
+        let prog=parse_program "qprobs(qx(qreg(2),0))" |> Typeinfer.infer_program
+                 |> Ir.lower_program |> Codegen.generate in
+        Serialize.write_file tmp prog;
+        let value=Serialize.read_file tmp |> Vm.execute |> Vm.string_of_value in
+        Alcotest.(check string) "round trip" "[0, 1, 0, 0]" value))
+  ]
+
 let () =
   Alcotest.run "Bagl" [
+    "Quantum", quantum_tests;
     "Lexer", lexer_tests;
     "Parser", parser_tests;
     "Types", type_tests;

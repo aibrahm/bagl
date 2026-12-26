@@ -7,6 +7,7 @@ type value =
   | VInt of int
   | VFloat of float
   | VBool of bool
+  | VRegister of Quantum.state
   | VString of string
   | VUnit
   | VTensor of tensor
@@ -90,6 +91,7 @@ let rec string_of_value = function
   | VInt n -> string_of_int n
   | VFloat f -> string_of_float f
   | VBool b -> string_of_bool b
+  | VRegister s -> Printf.sprintf "qreg[%d]" s.n
   | VString s -> "\"" ^ String.escaped s ^ "\""
   | VUnit -> "()"
   | VTensor t -> string_of_tensor t
@@ -300,6 +302,25 @@ let tensor_reshape t new_shape =
   { t with shape = new_shape; strides = compute_strides new_shape }
 
 (** Execute one instruction, return false if halted *)
+let quantum vm op =
+  let args = List.rev (List.init (Quantum.arity op) (fun _ -> pop vm)) in
+  let vector data = VTensor {data;shape=[Array.length data];strides=[1]} in
+  let run () = match op,args with
+    | "qreg",[VInt n] -> VRegister (Quantum.init n)
+    | "qstate",[VRegister s] ->
+        let n=Array.length s.re in
+        let data=Array.init (2*n) (fun i -> (if i mod 2=0 then s.re else s.im).(i/2)) in
+        VTensor {data;shape=[n;2];strides=[2;1]}
+    | "qprobs",[VRegister s] -> vector (Quantum.probabilities s)
+    | "qcounts",[VRegister s;VInt shots;VInt seed] -> vector (Quantum.counts s shots seed)
+    | "qexpect",[VRegister s;VString word] -> VFloat (Quantum.expect s word)
+    | ("qcx"|"qcz"),[VRegister s;VInt c;VInt t] -> VRegister (Quantum.gate op s t c 0.)
+    | ("qrx"|"qry"|"qrz"),[VRegister s;VInt t;VFloat a] -> VRegister (Quantum.gate op s t (-1) a)
+    | _,[VRegister s;VInt t] -> VRegister (Quantum.gate op s t (-1) 0.)
+    | _ -> raise (Runtime_error ("Invalid operands for "^op))
+  in
+  try push vm (run ()) with Invalid_argument msg -> raise (Runtime_error msg)
+
 let step vm =
   let chunk = current_chunk vm in
   if vm.pc >= Array.length chunk.code then
@@ -631,6 +652,7 @@ let step vm =
 
   | MEXP -> math_unop vm "exp" exp; true
   | MLOG -> math_unop vm "log" checked_log; true
+  | QUANTUM op -> quantum vm op; true
   | MSQRT -> math_unop vm "sqrt" checked_sqrt; true
   | MRELU -> math_unop vm "relu" (fun x -> if x > 0.0 then x else 0.0); true
   | MSTEP -> math_unop vm "step" (fun x -> if x > 0.0 then 1.0 else 0.0); true

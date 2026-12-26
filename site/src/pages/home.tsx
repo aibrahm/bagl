@@ -1,5 +1,5 @@
 import { Logo } from "@/components/logo";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { Shell } from "@/components/shell";
 import { CodeEditor } from "@/components/code-editor";
 import { run, format } from "@/lib/compiler";
@@ -20,7 +20,8 @@ const programs = [
   { name: "Infer a type", ...examples.home.inference },
 ];
 
-function Program({ example, source, edit }: {
+function Program({ example, source, edit, picker }: {
+  picker: ReactNode;
   example: typeof programs[number];
   source: string;
   edit: (source: string) => void;
@@ -49,6 +50,7 @@ function Program({ example, source, edit }: {
         <button type="button" aria-busy={busy} disabled={busy} onClick={execute}>
           {busy ? "Running…" : "Run"}
         </button>
+        {picker}
         <a href={playgroundLink(source)}>Open in playground</a>
         {source !== example.source && <button type="button" onClick={() => edit(example.source)}>Reset</button>}
       </div>
@@ -69,9 +71,6 @@ export default function Home() {
           <h1><Logo className="w-[min(100%,15rem)]" /></h1>
           <p>A functional language with compile-time tensor shapes and automatic differentiation.</p>
           <div className="example-picker">
-          <select aria-label="Example program" value={selected} onChange={e => select(Number(e.target.value))}>
-            {programs.map(({name, source}, i) => <option key={name} value={i}>{name}{source !== drafts[i] && " (edited)"}</option>)}
-          </select>
           <div className="programs" role="group" aria-label="Example programs">
             {programs.map(({ name }, i) => (
               <button key={name} type="button" aria-pressed={i === selected} onClick={() => select(i)}><span>{name}</span>{drafts[i] !== programs[i].source && <span className="edited" aria-label="Edited" role="img" title="Edited" />}</button>
@@ -81,6 +80,11 @@ export default function Home() {
           </div>
         </div>
         <Program
+          picker={(
+          <select aria-label="Example program" value={selected} onChange={e => select(Number(e.target.value))}>
+            {programs.map(({name, source}, i) => <option key={name} value={i}>{name}{source !== drafts[i] && " (edited)"}</option>)}
+          </select>
+          )}
           key={selected}
           example={programs[selected]}
           source={drafts[selected]}

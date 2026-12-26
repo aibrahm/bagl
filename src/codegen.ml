@@ -112,6 +112,7 @@ let emit_unop state op =
 (** Convert IR tensor op to bytecode *)
 let emit_tensor_op state op =
   match op with
+  | IrQuantum op -> emit state (QUANTUM op)
   | IrTensorDot -> emit state TENSOR_DOT
   | IrTensorTranspose -> emit state TENSOR_TRANSPOSE
   | IrTensorReshape shape -> emit state (TENSOR_RESHAPE shape)

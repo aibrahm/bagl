@@ -24,7 +24,7 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT License"></a>
 </p>
 
-Bagl is a statically typed functional language. A tensor's shape is part of its type, so a matrix product with mismatched dimensions is a compile error, and `grad` turns a function into its derivative before type checking. The compiler is written in OCaml, and a JavaScript build of it (about 160 KB, 50 KB compressed) runs [the playground](https://aibrahm.github.io/bagl/playground/) in the browser.
+Bagl is a statically typed functional language. A tensor's shape is part of its type, so a matrix product with mismatched dimensions is a compile error, and `grad` turns a function into its derivative before type checking. The compiler is written in OCaml, and a JavaScript build of it runs [the playground](https://aibrahm.github.io/bagl/playground/) in the browser.
 
 ```ocaml
 // Gradient descent on XOR. The compiler writes the gradient of the loss,
@@ -50,7 +50,7 @@ in train 200.0
 <details>
 <summary>Inside the playground</summary>
 
-[![The playground evaluates the sum of the first ten squares and returns 385](docs/screenshots/playground.png)](https://aibrahm.github.io/bagl/playground/)
+[![The playground shows the compiler expansion and training error as the XOR learning rate changes](docs/screenshots/playground.png)](https://aibrahm.github.io/bagl/playground/)
 
 </details>
 
@@ -192,3 +192,18 @@ The interface uses Avenir Next for text and Menlo for code. [brand/tokens.css](b
 ## License
 
 MIT. See [LICENSE](LICENSE). Third-party code in the website is listed in [site/THIRD_PARTY.md](site/THIRD_PARTY.md).
+
+## Quantum registers
+
+A register is an immutable, simulated pure state of 1 to 12 qubits. Wire 0 is the least significant bit. Try `dune exec baglc -- examples/bell.bagl`, `examples/ghz.bagl` or `examples/hydrogen.bagl`.
+
+```ocaml
+let pair = qcx(qh(qreg(2), 0), 0, 1) in
+[qexpect(pair, "XX"), qexpect(pair, "YY"), qexpect(pair, "ZZ")]
+```
+
+This returns `[1, -1, 1]`. The compiler checks register widths, literal wire indices and Pauli string lengths. The VM stores the real and imaginary parts separately. `qcounts` samples independent preparations. The [reference](site/src/content/reference.mdx) lists the gates and observables. The hydrogen example uses parameter shifts for derivatives and the 0.75 Å coefficients in [O’Malley et al., Table I](https://arxiv.org/abs/1512.06860).
+
+[Exam scheduling example](examples/timetable.bagl) runs four Grover iterations over 32 timetables. The circuit uses five qubits, CNOTs and single-qubit gates. The final dot product audits the probability of a legal timetable, approximately 0.999182. Run with `dune exec baglc -- examples/timetable.bagl`.
+
+The [Winter timetable example](examples/winter.bagl) computes the zero phase probability of a 13-vertex backtracking walk by repeated squaring. Expected result 0.592649387755.

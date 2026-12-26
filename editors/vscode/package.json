@@ -16,6 +16,7 @@
     "onLanguage:bagl"
   ],
   "contributes": {
+    "snippets": [{ "language": "bagl", "path": "./snippets/bagl.json" }],
     "languages": [
       {
         "id": "bagl",

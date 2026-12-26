@@ -18,6 +18,7 @@ type ty =
   | TFloat
   | TBool
   | TString
+  | TRegister of int
   | TUnit                        (** Unit type for statements *)
   | TTensor of ty * shape        (** Tensor with element type and shape *)
   | TArrow of ty * ty            (** Function type *)
@@ -73,7 +74,7 @@ let rec find_dim = function
 
 (** Check if a type variable id occurs in a type (for occurs check) *)
 let rec occurs_check_ty id = function
-  | TInt | TFloat | TBool | TString | TUnit -> false
+  | TInt | TFloat | TBool | TString | TRegister _ | TUnit -> false
   | TVar { contents = Unbound (id', _) } -> id = id'
   | TVar { contents = Link t } -> occurs_check_ty id t
   | TArrow (t1, t2) -> occurs_check_ty id t1 || occurs_check_ty id t2
@@ -94,7 +95,7 @@ let occurs_check_shape_dim_id id shape =
 
 (** Update levels of type variables (for proper generalization) *)
 let rec update_ty_levels level = function
-  | TInt | TFloat | TBool | TString | TUnit -> ()
+  | TInt | TFloat | TBool | TString | TRegister _ | TUnit -> ()
   | TVar ({ contents = Unbound (id, level') } as r) ->
       if level' > level then r := Unbound (id, level)
   | TVar { contents = Link t } -> update_ty_levels level t
@@ -138,6 +139,7 @@ let rec pp_ty fmt t =
   | TInt -> Format.fprintf fmt "int"
   | TFloat -> Format.fprintf fmt "float"
   | TBool -> Format.fprintf fmt "bool"
+  | TRegister n -> Format.fprintf fmt "qreg[%d]" n
   | TString -> Format.fprintf fmt "string"
   | TUnit -> Format.fprintf fmt "()"
   | TTensor (elem, shape) ->
@@ -190,6 +192,7 @@ let instantiate_scheme scheme =
     | TInt -> TInt
     | TFloat -> TFloat
     | TBool -> TBool
+    | TRegister n -> TRegister n
     | TString -> TString
     | TUnit -> TUnit
     | TVar { contents = Unbound (id, _) } as t ->
@@ -221,7 +224,7 @@ let generalize level ty =
   let dim_vars = ref [] in
 
   let rec collect_ty = function
-    | TInt | TFloat | TBool | TString | TUnit -> ()
+    | TInt | TFloat | TBool | TString | TRegister _ | TUnit -> ()
     | TVar { contents = Unbound (id, level') } ->
         if level' > level && not (List.mem id !ty_vars) then
           ty_vars := id :: !ty_vars
@@ -245,6 +248,7 @@ let generalize level ty =
 (** Check if two types are equal (after following links) *)
 let rec types_equal t1 t2 =
   match find_ty t1, find_ty t2 with
+  | TRegister n, TRegister m -> n=m
   | TInt, TInt | TFloat, TFloat | TBool, TBool | TString, TString | TUnit, TUnit -> true
   | TVar { contents = Unbound (id1, _) }, TVar { contents = Unbound (id2, _) } ->
       id1 = id2

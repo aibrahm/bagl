@@ -102,11 +102,13 @@ let tag_of_opcode = function
   | MAKE_REC_CLOSURE _ -> 43
   | TADD -> 48 | TSUB -> 49 | TMUL -> 50 | TDIV -> 51
   | MEXP -> 52 | MLOG -> 53 | MSQRT -> 54 | MRELU -> 55 | MSTEP -> 56
+  | QUANTUM _ -> 57
 
 (** Write an opcode *)
 let write_opcode oc op =
   output_byte oc (tag_of_opcode op);
   match op with
+  | QUANTUM op -> write_string oc op
   | PUSH_INT n -> write_int32 oc n
   | PUSH_FLOAT f -> write_float oc f
   | PUSH_BOOL b -> output_byte oc (if b then 1 else 0)
@@ -194,6 +196,10 @@ let read_opcode ic =
   | 54 -> MSQRT
   | 55 -> MRELU
   | 56 -> MSTEP
+  | 57 ->
+      let op=read_string ic in
+      if not (List.mem_assoc op Quantum.operations) then raise (Serialize_error "Unknown quantum operation");
+      QUANTUM op
   | n -> raise (Serialize_error (Printf.sprintf "Unknown opcode tag: %d" n))
 
 (** Write a chunk *)

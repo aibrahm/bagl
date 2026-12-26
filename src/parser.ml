@@ -266,7 +266,15 @@ let parse_primary p =
       { value = EString s; loc = start_pos }
   | IDENT s ->
       advance p;
-      { value = EVar s; loc = start_pos }
+      if p.current.value = LPAREN && List.mem_assoc s Quantum.operations then begin
+        advance p;
+        let args = List.init (Quantum.arity s) (fun i ->
+          if i > 0 then ignore (expect p COMMA ("Expected ',' in " ^ s));
+          !parse_expr p)
+        in
+        ignore (expect p RPAREN ("Expected ')' after " ^ s));
+        {value=ETensorOp (Quantum s,args);loc=merge_spans start_pos p.current.loc}
+      end else { value = EVar s; loc = start_pos }
   | LPAREN ->
       advance p;
       let e = !parse_expr p in

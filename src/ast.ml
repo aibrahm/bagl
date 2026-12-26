@@ -44,6 +44,7 @@ type unop =
 
 (** Tensor operations *)
 type tensor_op =
+  | Quantum of string
   | TensorDot                    (** Matrix/vector dot product *)
   | TensorTranspose              (** Transpose (swap last two dims) *)
   | TensorReshape of shape       (** Reshape to new shape *)
@@ -177,6 +178,7 @@ let pp_unop fmt = function
   | Not -> Format.fprintf fmt "!"
 
 let pp_tensor_op fmt = function
+  | Quantum op -> Format.pp_print_string fmt op
   | TensorDot -> Format.fprintf fmt "dot"
   | TensorTranspose -> Format.fprintf fmt "transpose"
   | TensorReshape shape -> Format.fprintf fmt "reshape(..., %a)" pp_shape shape
@@ -186,16 +188,16 @@ let rec pp_expr fmt e =
 
 and pp_expr_kind fmt = function
   | EInt n -> Format.fprintf fmt "%d" n
-  | EFloat f -> Format.fprintf fmt "%f" f
+  | EFloat f -> Format.pp_print_string fmt (string_of_float f)
   | EBool b -> Format.fprintf fmt "%b" b
   | EString s -> Format.fprintf fmt "%S" s
-  | ETensor (rows, _matrix, shape_opt) ->
+  | ETensor (rows, matrix, shape_opt) ->
       Format.fprintf fmt "[%a]%a"
         (Format.pp_print_list ~pp_sep:(fun fmt () -> Format.fprintf fmt ", ")
           (fun fmt row ->
-            Format.fprintf fmt "[%a]"
-              (Format.pp_print_list ~pp_sep:(fun fmt () -> Format.fprintf fmt ", ") pp_expr)
-              row))
+            if matrix then Format.pp_print_char fmt '[';
+            Format.pp_print_list ~pp_sep:(fun fmt () -> Format.fprintf fmt ", ") pp_expr fmt row;
+            if matrix then Format.pp_print_char fmt ']'))
         rows
         (fun fmt -> function
           | None -> ()
@@ -203,13 +205,13 @@ and pp_expr_kind fmt = function
         shape_opt
   | EVar s -> Format.fprintf fmt "%s" s
   | ELet { name; annot; value; body } ->
-      Format.fprintf fmt "let %s%a = %a in %a"
+      Format.fprintf fmt "let %s%a = %a in@.%a"
         name pp_type_annot_opt annot pp_expr value pp_expr body
   | ELetRec { name; annot; value; body } ->
-      Format.fprintf fmt "letrec %s%a = %a in %a"
+      Format.fprintf fmt "letrec %s%a = %a in@.%a"
         name pp_type_annot_opt annot pp_expr value pp_expr body
   | EFn { param; param_annot; body } ->
-      Format.fprintf fmt "fn %s%a -> %a"
+      Format.fprintf fmt "(fn %s%a -> %a)"
         param pp_type_annot_opt param_annot pp_expr body
   | EApp (f, arg) ->
       Format.fprintf fmt "(%a %a)" pp_expr f pp_expr arg
@@ -226,6 +228,9 @@ and pp_expr_kind fmt = function
       Format.fprintf fmt "transpose(%a)" pp_expr a
   | ETensorOp (TensorReshape shape, [a]) ->
       Format.fprintf fmt "reshape(%a, %a)" pp_expr a pp_shape shape
+  | ETensorOp (Quantum op,args) ->
+      Format.fprintf fmt "%s(%a)" op
+        (Format.pp_print_list ~pp_sep:(fun fmt () -> Format.fprintf fmt ", ") pp_expr) args
   | ETensorOp (_, _) ->
       Format.fprintf fmt "<invalid tensor op>"
   | EMath (f, a) ->

@@ -1,3 +1,4 @@
+import { Descent } from "@/components/descent";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link2, Play, Square } from "lucide-react";
 import { Shell } from "@/components/shell";
@@ -89,12 +90,12 @@ export default function Playground() {
     <Shell page="playground" footer={false}>
       <main id="main" className="grid h-[calc(100dvh-var(--header-h)-1px)] grid-rows-[auto_minmax(0,1fr)]">
         <h1 className="sr-only">Bagl playground</h1>
-        <div className="flex flex-wrap items-center gap-x-2 gap-y-2 px-3 py-2 sm:px-5">
-          <select className="h-11 min-w-0 flex-1 bg-transparent text-sm md:hidden" aria-label="Example" value={example ?? ""} onChange={e => pick(e.target.value)}>
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-2 px-4 py-3 sm:px-6">
+          <select className="h-11 min-w-0 flex-1 bg-transparent text-base min-[1520px]:hidden" aria-label="Example" value={example ?? ""} onChange={e => pick(e.target.value)}>
             {!example && <option disabled value="">Custom</option>}
             {EXAMPLES.map(e => <option key={e.id} value={e.id}>{e.label}</option>)}
           </select>
-          <AnimatedTabs label="Examples" tabs={EXAMPLES} activeTab={example} onChange={pick} className="-mx-1 hidden min-w-0 md:flex md:flex-1" />
+          <AnimatedTabs label="Examples" tabs={EXAMPLES} activeTab={example} onChange={pick} className="-mx-1 hidden min-w-0 min-[1520px]:flex min-[1520px]:flex-1" />
           <div className="ms-auto flex flex-none items-center gap-2">
             <Button variant="ghost" size="sm" aria-label="Copy link" onClick={share} leftIcon={<Link2 aria-hidden className="size-4" />}>
               <span className="hidden sm:inline">Copy link</span>
@@ -111,19 +112,28 @@ export default function Playground() {
           </div>
         </div>
 
-        <div className="grid min-h-0 grid-cols-1 grid-rows-[minmax(12rem,1fr)_minmax(8rem,auto)] md:grid-cols-[minmax(0,3fr)_minmax(18rem,2fr)] md:grid-rows-1">
+        <div className="grid min-h-0 grid-cols-1 grid-rows-[minmax(10rem,1fr)_minmax(8rem,35%)] md:grid-cols-[minmax(0,3fr)_minmax(18rem,2fr)] md:grid-rows-1">
           <section aria-label="Source code" className="code-surface flex min-h-0 flex-col">
             <div className="min-h-0 flex-1 overflow-clip">
-              <CodeEditor value={source} onChange={onEdit} onRun={() => compile(source)} error={error} label="Bagl source code" gutter fill wrap />
+              <CodeEditor shapes={status.kind === "done" && status.source === source && status.result.ok ? status.result.shapes : undefined} value={source} onChange={onEdit} onRun={() => compile(source)} error={error} label="Bagl source code" gutter fill wrap />
             </div>
           </section>
           <section aria-label="Output" className="flex min-h-0 flex-col border-t border-line pb-[env(safe-area-inset-bottom,0px)] md:border-s md:border-t-0">
-            <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 py-4" aria-live="polite">
+            <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-5 sm:px-6" aria-live="polite">
               {(status.kind === "loading" || status.kind === "running") && <p className="m-0 text-sm text-muted">Running</p>}
               {status.kind === "stopped" && <p className="m-0 text-sm text-muted">Stopped.</p>}
               {status.kind === "failed" && <p className="m-0 text-sm text-error">{status.message}</p>}
               {status.kind === "done" && <ResultView result={status.result} source={status.source} />}
-              {status.kind === "done" && <p className="m-0 mt-4 text-xs tabular-nums text-muted">{status.ms.toFixed(1)} ms</p>}
+              <Descent source={source} edit={onEdit} />
+              {status.kind === "done" && status.result.ok && status.source === source &&
+                <details className="mt-5" open={/\bgrad\s*\(/.test(source)}>
+                  <summary className="min-h-11 cursor-pointer py-2">Compiler expansion</summary>
+                  <p className="my-2 tabular-nums">Run time {status.ms.toFixed(1)} ms</p>
+                  <pre className="whitespace-pre-wrap break-words text-sm">{status.result.expanded}</pre>
+                  {!!status.result.shapes?.length && <p className="text-sm text-muted">Hover over a tensor in the editor to see its shape.</p>}
+                </details>}
+              {error && status.kind === "done" && !status.result.ok && status.result.error.startsWith("Dimension mismatch") &&
+                <p className="mt-4">{source.split("\n")[error.line-1]?.includes("dot(") ? "For dot, the last dimension on the left must equal the first on the right." : "Check the dimensions of both tensors against their annotations."}</p>}
             </div>
           </section>
         </div>

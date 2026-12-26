@@ -42,9 +42,12 @@ export function SiteHeader({ page, sections = [], activeId = "" }: { page: PageI
     <header className="bagl-header sticky top-0 z-40 bg-[color-mix(in_oklch,var(--bg)_92%,transparent)] backdrop-blur-md supports-[not(backdrop-filter:blur(1px))]:bg-bg">
       <div className="mx-auto flex h-[var(--header-h)] max-w-[76rem] items-center gap-2 px-4 sm:px-6">
         <SidebarDrawer sections={drawer} activeId={activeId || `page-${page}`} label="Menu" />
-        <a href={BASE} className="me-2 flex-none rounded-sm py-2 pe-1 active:opacity-70" aria-label="Bagl home">
-          {page === "home" ? <BagelMark className="size-10" /> : <><Logo className="hidden min-[400px]:block w-[140px]" /><BagelMark className="size-10 min-[400px]:hidden" /></>}
-        </a>
+        {page !== "home" && (
+          <a href={BASE} className="me-2 flex-none rounded-sm py-2 pe-1 active:opacity-70" aria-label="Bagl home">
+            <Logo className="hidden min-[400px]:block w-[140px]" />
+            <BagelMark className="size-10 min-[400px]:hidden" />
+          </a>
+        )}
         <nav aria-label="Pages" className="hidden lg:block">
           <ul className="flex items-center gap-1">
             {NAV.map((n) => (

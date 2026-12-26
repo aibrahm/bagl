@@ -1,0 +1,7 @@
+{
+  "Gradient": {"prefix":"grad","body":"grad (fn ${1:x} -> ${2:$1 * $1}) ${3:2.0}"},
+  "Binding": {"prefix":"let","body":"let ${1:x} = ${2:0.0} in\n$0"},
+  "Tensor function": {"prefix":"tensorfn","body":"fn ${1:w}: tensor<float>[${2:3}] -> ${3:dot($1, $1)}"},
+  "Dot product": {"prefix":"dot","body":"dot(${1:a}, ${2:b})"},
+  "Transpose": {"prefix":"transpose","body":"transpose(${1:m})"}
+}

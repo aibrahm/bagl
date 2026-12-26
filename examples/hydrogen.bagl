@@ -1,0 +1,16 @@
+// O'Malley et al., Table I, R = 0.75 angstrom. Basis |q1 q0>.
+let energy = fn theta ->
+  let psi = qcx(qry(qx(qreg(2), 0), 1, theta), 1, 0) in
+  0.2252 + 0.3435 * qexpect(psi, "IZ")
+  - 0.4347 * qexpect(psi, "ZI") + 0.5716 * qexpect(psi, "ZZ")
+  + 0.091 * qexpect(psi, "XX") + 0.091 * qexpect(psi, "YY")
+in
+let slope = fn t ->
+  0.5 * (energy (t + 1.5707963267948966) - energy (t - 1.5707963267948966))
+in
+letrec fit = fn k ->
+  if k < 1 then 0.0 else
+  let t = fit (k - 1) in t - 1.0 * slope t
+in
+let t = fit 12 in
+[t, energy t, slope t]

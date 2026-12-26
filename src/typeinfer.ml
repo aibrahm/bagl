@@ -92,6 +92,7 @@ let rec unify span t1 t2 =
   | TInt, TInt -> ()
   | TFloat, TFloat -> ()
   | TBool, TBool -> ()
+  | TRegister n,TRegister m when n=m -> ()
   | TString, TString -> ()
   | TUnit, TUnit -> ()
 
@@ -227,6 +228,7 @@ let infer_binop span op t1 t2 =
          equality is rejected here rather than silently returning false. *)
       unify span t1 t2;
       begin match find_ty t1 with
+      | TRegister _ -> type_error span "Compare observables instead of registers"
       | TTensor _ -> type_error span "Equality is not defined for tensors"
       | TArrow _ -> type_error span "Equality is not defined for functions"
       | _ -> TBool
@@ -342,7 +344,9 @@ let infer_tensor_op span op args elem_ty =
   | _ -> type_error span "Invalid tensor operation"
 
 (** Infer the type of an expression *)
-let rec infer env expr =
+let rec infer ?observe env expr =
+  let infer = infer ?observe in
+  let result =
   let span = expr.loc in
   match expr.value with
   | EInt _ -> TInt
@@ -483,6 +487,34 @@ let rec infer env expr =
           TFloat
       end
 
+  | ETensorOp (Quantum "qreg", [{value=EInt n;_}]) when n>=1 && n<=Quantum.max_qubits ->
+      TRegister n
+  | ETensorOp (Quantum "qreg", _) -> type_error span "qreg requires a literal width from 1 to 12"
+  | ETensorOp (Quantum op, state::args) ->
+      let n = match find_ty (infer env state) with
+        | TRegister n -> n
+        | _ -> type_error span (op ^ " requires a register of known width")
+      in
+      let wire w = match w.value with
+        | EInt k when k>=0 && k<n -> k
+        | _ -> type_error span (Printf.sprintf "Expected a literal wire from 0 to %d" (n-1))
+      in
+      let vector = TTensor (TFloat,[SDimConst (1 lsl n)]) in
+      begin match op,args with
+      | "qprobs",[] -> vector
+      | "qstate",[] -> TTensor (TFloat,[SDimConst (1 lsl n);SDimConst 2])
+      | "qcounts",[shots;seed] ->
+          List.iter (fun e -> unify span TInt (infer env e)) [shots;seed]; vector
+      | "qexpect",[{value=EString word;_}] when Quantum.valid_word n word -> TFloat
+      | "qexpect",_ -> type_error span "Use one I, X, Y or Z per qubit, highest wire first"
+      | ("qcx"|"qcz"),[c;t] ->
+          if wire c = wire t then type_error span "Control and target must differ";
+          TRegister n
+      | ("qrx"|"qry"|"qrz"),[q;angle] ->
+          ignore (wire q); unify span TFloat (infer env angle); TRegister n
+      | _,[q] -> ignore (wire q); TRegister n
+      | _ -> type_error span ("Invalid arguments to "^op)
+      end
   | ETensorOp (op, args) ->
       (* Infer types of all arguments *)
       let arg_types = List.map (infer env) args in
@@ -516,9 +548,13 @@ let rec infer env expr =
             elem
       in
       infer_tensor_op span op shapes elem_ty
+  in
+  Option.iter (fun record -> record expr.loc result) observe;
+  result
 
 (** Infer type for a declaration *)
-let infer_decl env decl =
+let infer_decl ?observe env decl =
+  let infer = infer ?observe in
   match decl.value with
   | DLet { name; annot; value } ->
       enter_level ();
@@ -539,7 +575,7 @@ let infer_decl env decl =
       (env, ty)
 
 (** Infer types for a complete program *)
-let infer_program program =
+let infer_program ?observe program =
   Types.reset_counters ();
   current_level := 0;
   numeric_pending := [];
@@ -547,7 +583,7 @@ let infer_program program =
   let rec loop env results = function
     | [] -> List.rev results
     | decl :: rest ->
-        let (env', ty) = infer_decl env decl in
+        let (env', ty) = infer_decl ?observe env decl in
         loop env' ((decl, ty) :: results) rest
   in
   loop env [] program

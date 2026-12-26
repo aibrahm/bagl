@@ -82,6 +82,7 @@ type opcode =
   | MSQRT
   | MRELU
   | MSTEP
+  | QUANTUM of string
 
   (* Debugging and control *)
   | PRINT
@@ -165,6 +166,7 @@ let pp_opcode fmt = function
   | MLOG -> Format.fprintf fmt "MLOG"
   | MSQRT -> Format.fprintf fmt "MSQRT"
   | MRELU -> Format.fprintf fmt "MRELU"
+  | QUANTUM op -> Format.fprintf fmt "QUANTUM %s" op
   | MSTEP -> Format.fprintf fmt "MSTEP"
   | PRINT -> Format.fprintf fmt "PRINT"
   | HALT -> Format.fprintf fmt "HALT"

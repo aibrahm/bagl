@@ -1,5 +1,33 @@
 @import "tailwindcss";
-@import "@fontsource-variable/nunito-sans/wght.css";
+@font-face {
+  font-family: "TeX Gyre Heros";
+  src: local("Helvetica"), url("/fonts/texgyreheros-regular.otf") format("opentype");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "TeX Gyre Heros";
+  src: local("Helvetica-Bold"), url("/fonts/texgyreheros-bold.otf") format("opentype");
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: "TeX Gyre Heros";
+  src: local("Helvetica-Oblique"), url("/fonts/texgyreheros-italic.otf") format("opentype");
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "TeX Gyre Heros";
+  src: local("Helvetica-BoldOblique"), url("/fonts/texgyreheros-bolditalic.otf") format("opentype");
+  font-style: italic;
+  font-weight: 700;
+  font-display: swap;
+}
+
 :root {
   color-scheme: light dark;
 
@@ -34,7 +62,7 @@
   --syn-type: oklch(85% 0.06 85);
   --syn-comment: oklch(70% 0.02 70);
 
-  --font-ui: "Avenir Next", "Nunito Sans Variable", system-ui, sans-serif;
+  --font-ui: "Helvetica Neue", "TeX Gyre Heros", Arial, sans-serif;
   --font-code: Menlo, ui-monospace, "SF Mono", Consolas, "DejaVu Sans Mono", monospace;
 
   --text-sm: 0.875rem;
@@ -250,4 +278,63 @@
   .program-actions { grid-row: 1; margin-block: 0 12px; gap: 8px 16px; }
   .language output:not(:empty) { grid-row: 2; padding-bottom: 12px; }
   .program-actions button:first-child { min-width: 88px; }
+}
+
+/* Keep the example selector and execution controls legible beside the editor. */
+:root { --control-size: 44px; --flow-gap: 24px; }
+.language { column-gap: clamp(40px, 5vw, 64px); padding-block-start: clamp(32px, 4vw, 56px); }
+.language p { line-height: 1.6; margin-block: var(--flow-gap); }
+.program-actions { gap: 12px 20px; }
+.programs { gap: 0; }
+.programs button { width: 100%; }
+.language .install-link { margin-top: var(--flow-gap); font-size: 1rem; }
+#main select { color: var(--text); background-color: var(--bg); min-height: var(--control-size); padding-inline: 0 8px; cursor: pointer; }
+#main select[aria-label="Example"] { max-width: 20rem; }
+#main :is(button,select,a):focus-visible { outline: 2px solid var(--link); outline-offset: 3px; }
+#main [aria-label="Output"] { font-variant-numeric: tabular-nums; }
+#main [aria-label="Copy link"], #main button[title^="Run"] { min-height: var(--control-size); min-width: var(--control-size); }
+@media(max-width:900px) {
+  .language { padding: 24px clamp(16px,4vw,32px) 40px; row-gap: 12px; }
+  .language p { margin: 16px 0 12px; }
+  .language .install-link { margin: 0; font-size: 14px; }
+  .example-picker { gap: 12px; }
+  .language h1 svg { max-width: 100%; }
+  .program-actions { margin-bottom: 16px; }
+}
+
+/* A common text edge for the wordmark, example list and editor. */
+.language { align-items: start; line-height: 1.5; }
+.language p { color: var(--text); line-height: 1.5; text-wrap: pretty; }
+.language .programs button { font-weight: 400; }
+.language .install-link { margin-top: 24px; }
+.language :is(.program-actions,.example-picker) { font-variant-numeric: tabular-nums; }
+@media(min-width:901px) {
+  .language { grid-template-columns: minmax(216px, 1fr) minmax(0, 3fr); column-gap:48px; }
+  .programs { margin-top: 32px; }
+}
+@media(max-width:900px) {
+  .language .install-link { margin-top: 0; }
+}
+
+/* Keep the program and its execution controls in the same reading order. */
+.program-actions select { display:none; }
+.program-actions a { min-height:44px; display:inline-flex; align-items:center; }
+@media(max-width:900px){
+  .language > div:first-child {display:grid;grid-template-columns:1fr auto;align-items:center;column-gap:16px}
+  .language p {grid-column:1/-1;grid-row:2}
+  .language .example-picker {grid-column:2;grid-row:1}
+  .language h1 { min-width:0; }
+  .language h1 svg { width:min(100%, 12rem); }
+  .program { display:grid; grid-template-columns:minmax(0,1fr); }
+  .program-actions { grid-row:1;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;margin:0 0 8px; }
+  .program-actions select {display:block;grid-area:1/1;min-width:0;width:100%;height:44px;background:var(--bg);color:var(--text);font-size:16px}
+  .program-actions button:first-child {grid-area:1/2;min-width:88px;}
+  .program-actions a {grid-area:2/1;font-size:14px;}
+  .language output:not(:empty) { grid-row:2;padding-bottom:12px; }
+  .code-surface .cm-editor .cm-line {padding-inline:8px;}
+  .code-surface .cm-editor .cm-gutters {padding-inline-start:2px;font-size:13px;}
+  .code-surface .cm-editor .cm-scroller {line-height:1.45;}
+}
+@media(prefers-reduced-motion:no-preference) {
+  [aria-label="Output"] details[open] pre {animation: bagl-in 150ms ease-out}
 }

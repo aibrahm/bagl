@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { EditorState, StateEffect, StateField, type Extension } from "@codemirror/state";
-import { Decoration, EditorView, keymap, lineNumbers, drawSelection, highlightActiveLine, type DecorationSet } from "@codemirror/view";
+import { hoverTooltip, Decoration, EditorView, keymap, lineNumbers, drawSelection, highlightActiveLine, type DecorationSet } from "@codemirror/view";
 import { defaultKeymap, history, historyKeymap, indentWithTab } from "@codemirror/commands";
 import { StreamLanguage, bracketMatching, syntaxHighlighting } from "@codemirror/language";
 import { classHighlighter, tags } from "@lezer/highlight";
@@ -82,6 +82,7 @@ export interface CodeEditorProps {
   value: string;
   onChange?: (value: string) => void;
   onRun?: () => void;
+  shapes?: (ErrorSpan & {type:string})[];
   error?: ErrorSpan | null;
   label: string;
   gutter?: boolean;
@@ -91,8 +92,10 @@ export interface CodeEditorProps {
   className?: string;
 }
 
-export function CodeEditor({ value, onChange, onRun, error = null, label, gutter = false, fill = false, wrap = false, className }: CodeEditorProps) {
+export function CodeEditor({ value, onChange, onRun, shapes, error = null, label, gutter = false, fill = false, wrap = false, className }: CodeEditorProps) {
   const host = useRef<HTMLDivElement>(null);
+  const types = useRef(shapes);
+  useEffect(() => { types.current = shapes; }, [shapes]);
   const view = useRef<EditorView | null>(null);
   const [ready, setReady] = useState(false);
   const handlers = useRef({ onChange, onRun });
@@ -106,6 +109,22 @@ export function CodeEditor({ value, onChange, onRun, error = null, label, gutter
       bagl,
       syntaxHighlighting(classHighlighter),
       errorField,
+      hoverTooltip(({state:{doc}}, pos) => {
+        const candidates = (types.current ?? []).flatMap(s => {
+          if (s.line > doc.lines || s.endLine > doc.lines) return [];
+          const start = doc.line(s.line).from + s.col - 1;
+          const end = doc.line(s.endLine).from + s.endCol - 1;
+          return start <= pos && pos < end ? [{start,end,type:s.type}] : [];
+        });
+        const hit = candidates.sort((a,b)=>(a.end-a.start)-(b.end-b.start))[0];
+        if (!hit) return null;
+        return {pos:hit.start, above:true, create() {
+          const dom = document.createElement("code");
+          dom.style.padding = "4px 8px";
+          dom.textContent = hit.type;
+          return {dom};
+        }};
+      }),
       theme,
       EditorView.contentAttributes.of({ "aria-label": label, spellcheck: "false", autocapitalize: "off", autocorrect: "off" }),
       keymap.of([

@@ -205,3 +205,29 @@ simple-type ::= "int" | "float" | "bool" | "string" | "'" NAME
               | "tensor" "<" type ">" shape | "(" type ")"
 shape       ::= "[" dim {"," dim} "]"        // dim ::= INT | "'" NAME
 ```
+
+## Quantum registers
+
+`qreg(2)` prepares two simulated qubits in the zero state. A register is an immutable value.
+The width must be a literal integer from 1 to 12. The compiler checks literal wire indices
+and rejects a control that coincides with the target. Wire zero is the rightmost bit.
+
+```bagl
+let pair = qcx(qh(qreg(2), 0), 0, 1) in
+[qexpect(pair, "XX"), qexpect(pair, "YY"), qexpect(pair, "ZZ")]
+```
+
+The Bell state above gives `[1, -1, 1]`. Change the relative phase with `qz(pair, 0)`
+and compare the new expectations with the original probabilities.
+
+- `qh(r, i)`, `qx`, `qy`, `qz`, `qs` and `qt` act on one wire.
+- `qcx(r, control, target)` and `qcz` act on two distinct wires.
+- `qrx(r, i, angle)`, `qry` and `qrz` take a floating-point angle in radians.
+- `qstate(r)` returns a matrix with real and imaginary columns, in increasing basis index order.
+- `qprobs(r)` returns the vector of squared magnitudes.
+- `qexpect(r, "IZ")` evaluates a Pauli string, highest wire first. Use one of I, X, Y or Z per wire.
+- `qcounts(r, 1024, 42)` samples independent preparations with a shot count and seed. Counts are a float vector. The limit is one million shots.
+
+This is pure-state simulation. Sampling leaves the original register available for other calculations.
+The hydrogen example differentiates the energy by the parameter-shift rule. Bagl’s ordinary
+`grad` operator does not differentiate a register.

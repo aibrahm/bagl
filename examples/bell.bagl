@@ -1,0 +1,1 @@
+let b = qcx(qh(qreg(2),0),0,1) in [qexpect(b,"XX"), qexpect(b,"YY"), qexpect(b,"ZZ")]
