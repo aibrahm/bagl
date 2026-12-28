@@ -1,4 +1,48 @@
 @import "tailwindcss";
+/* Installed faces only. Keep the personal-use binaries outside public builds. */
+@font-face {
+  font-family: "Montreal UI";
+  src: local("PPNeueMontreal-Light"), local("PP Neue Montreal Light");
+  font-style: normal;
+  font-weight: 300;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Montreal UI";
+  src: local("PPNeueMontreal-LightItalic"), local("PP Neue Montreal Light Italic");
+  font-style: italic;
+  font-weight: 300;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Montreal UI";
+  src: local("PPNeueMontrealText-Book"), local("PP Neue Montreal Text Book");
+  font-style: normal;
+  font-weight: 350;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Montreal UI";
+  src: local("PPNeueMontrealText-BookItalic"), local("PP Neue Montreal Text Book Italic");
+  font-style: italic;
+  font-weight: 350;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Montreal UI";
+  src: local("PPNeueMontreal-Regular"), local("PP Neue Montreal Regular");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Montreal UI";
+  src: local("PPNeueMontreal-Italic"), local("PP Neue Montreal Italic");
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+}
+
 @font-face {
   font-family: "TeX Gyre Heros";
   src: local("Helvetica"), url("/fonts/texgyreheros-regular.otf") format("opentype");
@@ -62,7 +106,7 @@
   --syn-type: oklch(85% 0.06 85);
   --syn-comment: oklch(70% 0.02 70);
 
-  --font-ui: "Helvetica Neue", "TeX Gyre Heros", Arial, sans-serif;
+  --font-ui: "Montreal UI", "Helvetica Neue", "TeX Gyre Heros", Arial, sans-serif;
   --font-code: Menlo, ui-monospace, "SF Mono", Consolas, "DejaVu Sans Mono", monospace;
 
   --text-sm: 0.875rem;
@@ -95,6 +139,10 @@
   --color-ink: var(--ink);
   --color-cream: var(--cream);
   --font-sans: var(--font-ui);
+  --font-weight-normal: 350;
+  --font-weight-medium: 400;
+  --font-weight-semibold: 400;
+  --font-weight-bold: 400;
   --font-mono: var(--font-code);
   --radius-sm: var(--radius);
   --radius-md: var(--radius);
@@ -129,11 +177,13 @@
     background: var(--bg);
     color: var(--text);
     font-family: var(--font-ui);
-    letter-spacing: -0.012em;
+    letter-spacing: normal;
+    font-weight: 350;
+    font-synthesis: none;
     font-size: var(--text-body);
     line-height: 1.5;
   }
-  h1, h2, h3, h4 { text-wrap: balance; font-weight: 600; }
+  h1, h2, h3, h4 { text-wrap: balance; font-weight: 400; font-feature-settings: "ss02"; }
   img, svg, video { display: block; max-width: 100%; height: auto; }
   input, textarea, select { font-size: max(16px, 1rem); }
   button, a, [role="button"] { touch-action: manipulation; }
@@ -153,7 +203,7 @@
 /* ---- prose (Markdown pages) ---- */
 .prose { font-size: var(--text-body); line-height: 1.65; }
 .prose > * + * { margin-block-start: 1rem; }
-.prose h1 { font-size: var(--text-display); line-height: 1.1; letter-spacing: -0.01em; }
+.prose h1 { font-weight: 300; font-size: var(--text-display); line-height: 1.1; letter-spacing: -0.01em; }
 .prose h2 {
   margin-block-start: 3rem;
   padding-block-start: 1.5rem;
@@ -205,7 +255,7 @@
   text-align: start;
   vertical-align: top;
 }
-.prose th { color: var(--muted); font-weight: 600; }
+.prose th { color: var(--muted); font-weight: 400; }
 .prose blockquote { border-inline-start: 3px solid var(--accent); padding-inline-start: 1rem; color: var(--muted); }
 .prose img { border-radius: var(--radius); border: 1px solid var(--line); }
 .prose hr { border: 0; border-block-start: 1px solid var(--line); }
@@ -259,7 +309,7 @@
 }
 @keyframes bagl-in { from { opacity: 0; transform: translateY(-3px); } }
 .program-actions { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; margin-block: 16px; }
-.program-actions button:first-child { min-width: 116px; padding: 0 16px; background: var(--accent); color: var(--on-accent); font-weight: 700; border-radius: var(--radius); justify-content: center; }
+.program-actions button:first-child { min-width: 116px; padding: 0 16px; background: var(--accent); color: var(--on-accent); font-weight: 400; border-radius: var(--radius); justify-content: center; }
 .program-actions button:first-child:hover { background: color-mix(in oklch, var(--accent), white 12%); }
 .program-actions button:disabled { cursor: progress; }
 .language output span { display: block; }
@@ -338,3 +388,5 @@
 @media(prefers-reduced-motion:no-preference) {
   [aria-label="Output"] details[open] pre {animation: bagl-in 150ms ease-out}
 }
+
+.language button, .prose strong, nav a, .language strong { font-weight: 400; }
