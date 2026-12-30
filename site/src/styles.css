@@ -71,6 +71,15 @@
   font-weight: 700;
   font-display: swap;
 }
+/* Approximate a half-step between static faces without changing text metrics. */
+:root { --ui-stroke: 0.008em; }
+:where(code, pre, kbd, samp, svg, .cm-editor, .font-mono, .font-medium, .font-semibold, .font-bold) {
+  -webkit-text-stroke-width: 0;
+}
+@media (forced-colors: active) {
+  :root { --ui-stroke: 0; }
+}
+
 
 :root {
   color-scheme: light dark;
@@ -179,11 +188,12 @@
     font-family: var(--font-ui);
     letter-spacing: normal;
     font-weight: 350;
+    -webkit-text-stroke-width: var(--ui-stroke);
     font-synthesis: none;
     font-size: var(--text-body);
     line-height: 1.5;
   }
-  h1, h2, h3, h4 { text-wrap: balance; font-weight: 400; font-feature-settings: "ss02"; }
+  h1, h2, h3, h4 { text-wrap: balance; font-weight: 400; -webkit-text-stroke-width: 0; font-feature-settings: "ss02"; }
   img, svg, video { display: block; max-width: 100%; height: auto; }
   input, textarea, select { font-size: max(16px, 1rem); }
   button, a, [role="button"] { touch-action: manipulation; }
@@ -203,7 +213,7 @@
 /* ---- prose (Markdown pages) ---- */
 .prose { font-size: var(--text-body); line-height: 1.65; }
 .prose > * + * { margin-block-start: 1rem; }
-.prose h1 { font-weight: 300; font-size: var(--text-display); line-height: 1.1; letter-spacing: -0.01em; }
+.prose h1 { font-weight: 300; -webkit-text-stroke-width: var(--ui-stroke); font-size: var(--text-display); line-height: 1.1; letter-spacing: -0.01em; }
 .prose h2 {
   margin-block-start: 3rem;
   padding-block-start: 1.5rem;
@@ -255,7 +265,7 @@
   text-align: start;
   vertical-align: top;
 }
-.prose th { color: var(--muted); font-weight: 400; }
+.prose th { color: var(--muted); font-weight: 400; -webkit-text-stroke-width: 0; }
 .prose blockquote { border-inline-start: 3px solid var(--accent); padding-inline-start: 1rem; color: var(--muted); }
 .prose img { border-radius: var(--radius); border: 1px solid var(--line); }
 .prose hr { border: 0; border-block-start: 1px solid var(--line); }
@@ -309,7 +319,7 @@
 }
 @keyframes bagl-in { from { opacity: 0; transform: translateY(-3px); } }
 .program-actions { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; margin-block: 16px; }
-.program-actions button:first-child { min-width: 116px; padding: 0 16px; background: var(--accent); color: var(--on-accent); font-weight: 400; border-radius: var(--radius); justify-content: center; }
+.program-actions button:first-child { min-width: 116px; padding: 0 16px; background: var(--accent); color: var(--on-accent); font-weight: 400; -webkit-text-stroke-width: 0; border-radius: var(--radius); justify-content: center; }
 .program-actions button:first-child:hover { background: color-mix(in oklch, var(--accent), white 12%); }
 .program-actions button:disabled { cursor: progress; }
 .language output span { display: block; }
@@ -355,7 +365,7 @@
 /* A common text edge for the wordmark, example list and editor. */
 .language { align-items: start; line-height: 1.5; }
 .language p { color: var(--text); line-height: 1.5; text-wrap: pretty; }
-.language .programs button { font-weight: 400; }
+.language .programs button { font-weight: 400; -webkit-text-stroke-width: 0; }
 .language .install-link { margin-top: 24px; }
 .language :is(.program-actions,.example-picker) { font-variant-numeric: tabular-nums; }
 @media(min-width:901px) {
@@ -389,4 +399,4 @@
   [aria-label="Output"] details[open] pre {animation: bagl-in 150ms ease-out}
 }
 
-.language button, .prose strong, nav a, .language strong { font-weight: 400; }
+.language button, .prose strong, nav a, .language strong { font-weight: 400; -webkit-text-stroke-width: 0; }
